@@ -19,11 +19,14 @@ const providers = [
     type: 'openai',
     model: 'llama-3.3-70b-versatile',
   },
+  
   {
     name: 'HuggingFace',
-    url: `https://router.huggingface.co/models/${process.env.HUGGINGFACE_MODEL || 'meta-llama/Llama-3.1-8B-Instruct'}`,
+    url: 'https://router.huggingface.co/v1/chat/completions',
     key: process.env.HUGGINGFACE_API,
-    type: 'huggingface',
+    keyType: 'Bearer',
+    format: 'openai',
+    model: 'meta-llama/Llama-3.1-8B-Instruct:novita'
   },
 ];
 

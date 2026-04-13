@@ -92,23 +92,45 @@ async function checkProvider(provider) {
   };
 }
 
+function displayResult(result) {
+  const icon = result.status === 'OK' ? '✅' : '❌';
+  const name = result.provider.padEnd(12);
+  const latency = `${result.latency}ms`;
+  const statusLabel = result.status === 'OK' ? '' : ` ${result.status}`;
+  console.log(`${icon} ${name}${statusLabel}${statusLabel ? ' ' : ''}${latency}`);
+
+  if (result.error) {
+    console.log(`   ↳ ${result.error}`);
+  }
+
+  if (result.details && result.status === 'ERROR') {
+    const detailLine = result.details.split('\n')[0];
+    console.log(`     details: ${detailLine}`);
+  }
+}
+
 async function main() {
-  console.log('=== Check des connexions API ===');
+  console.log('Vérification des connexions API...');
   printEnvStatus();
 
-  console.log('\nDémarrage des tests...');
-
+  console.log('Démarrage des tests...');
   const results = await Promise.all(providers.map(checkProvider));
 
-  console.log('\nRésultats :');
-  console.log(JSON.stringify(results, null, 2));
-
-  console.log('\nRésumé :');
+  console.log('Résultats :');
   for (const result of results) {
-    console.log(`- ${result.provider.padEnd(12)} ${result.status.padEnd(5)} ${result.latency}ms${result.error ? ' | ' + result.error : ''}`);
-    if (result.details && result.status === 'ERROR') {
-      console.log(`  > details: ${result.details.split('\n')[0]}`);
-    }
+    displayResult(result);
+  }
+
+  const successCount = results.filter((result) => result.status === 'OK').length;
+  const totalCount = results.length;
+
+  console.log(`\n${successCount}/${totalCount} connexions actives`);
+
+  if (successCount === totalCount) {
+    console.log('Tout est vert. Vous êtes prêts pour la suite !');
+    console.log('Si vous avez 3/3, bravo, vous êtes prêts pour la suite !');
+  } else {
+    console.log('Au moins une connexion a échoué. Vérifie les erreurs ci-dessus.');
   }
 }
 
